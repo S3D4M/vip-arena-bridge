@@ -144,7 +144,7 @@ const CTL=/^#control/.test(location.hash),DEMO=location.hash==='#demo',SK=DEMO?'
 if(CTL)document.body.classList.add('ctl');
   const PTS={join:2,comment:5,like:1,share:20,follow:30,gift:10};
 const LBL={join:'دخل',comment:'علّق',like:'أعجبه',share:'شارك البث',follow:'تابع',gift:'أرسل وردة'};
-let P={},hearts=0,real=false,timer=null,ch=null,chT=null,lastLead=null,pinnedJoin=null,pinnedJoinT=null;
+let P={},hearts=0,real=false,timer=null,ch=null,chT=null,lastLead=null,pinnedJoin=null,pinnedJoinT=null,joinSeq=0;
 const $=id=>document.getElementById(id);
 let AC=null,sndOn=true,lastLike=0,seen={},eventIds=new Set(),tEl=null,en=0,frenzy=false,fzT=null,lastMs=0;
 function noise(d,v){const a=ac();if(!a||!sndOn)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=1800;s.buffer=b;g.gain.value=v;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
@@ -176,7 +176,7 @@ function sfx(k){if(k==='like'){const n=Date.now();if(n-lastLike<120)return;lastL
 function say(t){if(!sndOn)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function fx(em,n){for(let i=0;i<(n||1);i++){const s=document.createElement('div');s.className='fl';s.textContent=em;s.style.left=(5+Math.random()*85)+'%';s.style.bottom=(8+Math.random()*25)+'%';s.style.animationDelay=(i*.05)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2300)}}
 function flash(){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}
-try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s){P=s.P||{};hearts=s.h||0}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s){P=s.P||{};hearts=s.h||0;joinSeq=Math.max(0,...Object.values(P).map(x=>Number(x.joinedAt)||0))}}catch(e){}
 function save(){try{localStorage.setItem(SK,JSON.stringify({P,h:hearts}))}catch(e){}}
 
 function ArenaEvent(e){ // يستقبل {type, user, count?, id?} من تجريبي أو من جسر حقيقي
@@ -185,7 +185,7 @@ function ArenaEvent(e){ // يستقبل {type, user, count?, id?} من تجري�
   const name=String(e.user||'').trim().slice(0,24)||'مجهول';
   const type=e.type;if(e.real){lastReal=Date.now();netPaint()}
   const n=Math.max(1,Math.min(500,Math.floor(Number(e.count)||1)));
-  const isNew=!P[name];if(isNew){P[name]={name,points:0};}
+  const isNew=!P[name];if(isNew){P[name]={name,points:0,joinedAt:++joinSeq};}
   if(e.avatar&&/^https:\/\/[^\s"'<>]+$/.test(String(e.avatar)))P[name].avatar=String(e.avatar);
   const mult=((ch&&type==='share')?2:1)*(frenzy?2:1);P[name].points+=PTS[type]*n*mult;
   if(type==='like')hearts+=n;
@@ -224,7 +224,7 @@ function endChal(ok){
   function render(hot){
   const list=Object.values(P).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name,'ar'));
   const champion=list[0];
-  const visible=list.slice(0,8);
+  const visible=Object.values(P).sort((a,b)=>(b.joinedAt||0)-(a.joinedAt||0)||a.name.localeCompare(b.name,'ar')).slice(0,8);
   const g=$('grid');g.innerHTML='';
   for(let i=0;i<8;i++){
     const p=visible[i],d=document.createElement('div');
@@ -260,7 +260,7 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
   if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}
   ArenaEvent({type:b.dataset.t,user:$('u').value});
 });
-$('reset').onclick=()=>{P={};hearts=0;eventIds.clear();save();$('status').textContent='● جولة جديدة';render()};
+ $('reset').onclick=()=>{P={};hearts=0;joinSeq=0;eventIds.clear();save();$('status').textContent='● جولة جديدة';render()};
 $('mode').onclick=()=>{
   real=!real;
   $('mode').textContent=real?'بث حقيقي 🔴':'بث تجريبي 🟢';
