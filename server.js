@@ -20,11 +20,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     fs.createReadStream(page).pipe(res);
   } else if (url.startsWith('/audio/')) {
-    const file = path.basename(url.slice('/audio/'.length));
-    if (!/^[a-z]+\.wav$/.test(file)) { res.writeHead(404); return res.end('not found'); }
+    const file = url.slice('/audio/'.length);
+    if (!/^(?:[a-z]+\.wav|mp3\/[a-z]+\.mp3)$/.test(file)) { res.writeHead(404); return res.end('not found'); }
     const full = path.join(audioDir, file);
     if (!fs.existsSync(full)) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'public, max-age=86400' });
+    res.writeHead(200, { 'Content-Type': file.endsWith('.mp3') ? 'audio/mpeg' : 'audio/wav', 'Cache-Control': 'public, max-age=86400' });
     fs.createReadStream(full).pipe(res);
   } else if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
