@@ -275,7 +275,8 @@ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
   if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}
   ArenaEvent({type:b.dataset.t,user:$('u').value});
 });
- $('reset').onclick=()=>{P={};hearts=0;joinSeq=0;eventIds.clear();save();$('status').textContent='● جولة جديدة';render()};
+ function resetRound(){P={};hearts=0;joinSeq=0;eventIds.clear();lastLead=null;lastReal=0;seen={};save();$('status').textContent='● تم تصفير الجولة';render();toast('<span>🔄 تم تصفير الجولة</span>')}
+ $('reset').onclick=resetRound;
 $('mode').onclick=()=>{
   real=!real;
   $('mode').textContent=real?'بث حقيقي 🔴':'بث تجريبي 🟢';
@@ -334,7 +335,7 @@ function runCmd(c){
     else if(c.t==='voice'){unlockVoice('welcome')}
     else if(c.t==='mode'){if(real!==!!c.real)$('mode').click()}
     else if(c.t==='clear')fullClear();
-    else if(c.t==='reset')$('reset').click();
+    else if(c.t==='reset')resetRound();
   }catch(e){}
 }
 function watchStatus(db){
