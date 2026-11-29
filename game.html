@@ -289,7 +289,7 @@ $('auto').onclick=()=>{
     ArenaEvent({type:(ch&&Math.random()<0.45)?'share':TYPES[Math.random()*TYPES.length|0],user:(Math.random()<0.2?NAMES[Math.random()*NAMES.length|0]+(10+Math.random()*89|0):NAMES[Math.random()*NAMES.length|0])});
   },650);
 };
-  function unlockVoice(k){ac();pendingVoice=null;voiceLast[k]=0;const a=voiceAudio[k];try{a.currentTime=0;a.volume=.9;const p=a.play();if(p&&p.then)p.then(()=>{$('tap').remove()}).catch(()=>{})}catch(e){}}
+  function unlockVoice(k){ac();pendingVoice=null;voiceLast[k]=0;const a=voiceAudio[k];try{a.currentTime=0;a.volume=.9;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 
 $('snd').onclick=()=>{sndOn=!sndOn;$('snd').textContent=sndOn?'🔊':'🔇';if(sndOn){ac();sfx('join')}};
 $('chbtn').onclick=()=>{if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}startChal()};
