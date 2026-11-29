@@ -141,7 +141,6 @@ body.ctl #cp{display:block;flex:1;overflow:auto;padding:14px}
 </script>
 <div id="cp"></div>
 <div id="voiceBank"><audio id="vWelcome" preload="auto" src="/audio/welcome.wav"></audio><audio id="vShare" preload="auto" src="/audio/share.wav"></audio><audio id="vGift" preload="auto" src="/audio/gift.wav"></audio><audio id="vChampion" preload="auto" src="/audio/champion.wav"></audio></div>
-<div class="tap" id="tap">🔊<br>اضغط هنا لتشغيل صوت الترحيب<br><button id="voiceTest" type="button">▶ تشغيل الصوت البشري</button></div>
 <script>
 const CTL=/^#control/.test(location.hash),DEMO=location.hash==='#demo',SK=DEMO?'vip-demo':'vip-live';
 if(CTL)document.body.classList.add('ctl');
@@ -291,8 +290,7 @@ $('auto').onclick=()=>{
   },650);
 };
   function unlockVoice(k){ac();pendingVoice=null;voiceLast[k]=0;const a=voiceAudio[k];try{a.currentTime=0;a.volume=.9;const p=a.play();if(p&&p.then)p.then(()=>{$('tap').remove()}).catch(()=>{})}catch(e){}}
-  $('voiceTest').onclick=e=>{e.stopPropagation();unlockVoice('welcome')};
-  $('tap').onclick=()=>{sfx('join');unlockVoice(pendingVoice||(DEMO?'welcome':'welcome'))};
+
 $('snd').onclick=()=>{sndOn=!sndOn;$('snd').textContent=sndOn?'🔊':'🔇';if(sndOn){ac();sfx('join')}};
 $('chbtn').onclick=()=>{if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}startChal()};
 render();
@@ -329,6 +327,7 @@ function runCmd(c){
     else if(c.t==='frenzy'){if(!frenzy){en=100;startFrenzy()}}
     else if(c.t==='auto'){if((!!timer)!==!!c.on)$('auto').click()}
     else if(c.t==='sound'){sndOn=!!c.on;if(sndOn)sfx('join')}
+    else if(c.t==='voice'){unlockVoice('welcome')}
     else if(c.t==='mode'){if(real!==!!c.real)$('mode').click()}
     else if(c.t==='clear')fullClear();
     else if(c.t==='reset')$('reset').click();
@@ -355,13 +354,14 @@ function buildCtl(){
   cs.before(lt);
   let doc=null,q=Promise.resolve();
   const NM=['سلمى','أبو فهد','ليلى','Zed','ملك','حمزة','نور','Rana','كريم','دانة'];
-  const B=[['💬 تعليق','event','comment'],['❤️ لايك','event','like'],['🔁 مشاركة','event','share'],['➕ متابعة','event','follow'],['🌹 هدية','event','gift'],['👥 دخول 5 حسابات','burst'],['🔥 تحدي المشاركة','chal'],['⚡ وضع الحماس','frenzy'],['🤖 محاكاة: شغّل','auto',true],['⏹ محاكاة: وقف','auto',false],['🔊 صوت: شغّل','sound',true],['🔇 صوت: اكتم','sound',false],['🟢 وضع تجريبي','mode',false],['🔴 وضع حقيقي','mode',true],['🔄 جولة جديدة','reset']];
+  const B=[['💬 تعليق','event','comment'],['❤️ لايك','event','like'],['🔁 مشاركة','event','share'],['➕ متابعة','event','follow'],['🌹 هدية','event','gift'],['👥 دخول 5 حسابات','burst'],['🔥 تحدي المشاركة','chal'],['⚡ وضع الحماس','frenzy'],['🔊 تشغيل صوت الترحيب','voice'],['🤖 محاكاة: شغّل','auto',true],['⏹ محاكاة: وقف','auto',false],['🔊 صوت: شغّل','sound',true],['🔇 صوت: اكتم','sound',false],['🟢 وضع تجريبي','mode',false],['🔴 وضع حقيقي','mode',true],['🔄 جولة جديدة','reset']];
   B.unshift(['⛔ إيقاف المحاكاة وتصفير الصفحة','clear']);
   B.forEach(([lbl,t,a])=>{
     const b=document.createElement('button');b.textContent=lbl;
-    b.onclick=()=>{
-      const m={t,ts:Date.now()+Math.random()};
-      if(t==='event'){m.type=a;m.user=$('cu').value.trim()||NM[Math.random()*NM.length|0]+(10+Math.random()*89|0)}
+      b.onclick=()=>{
+        const m={t,ts:Date.now()+Math.random()};
+        if(t==='voice')unlockVoice('welcome');
+        if(t==='event'){m.type=a;m.user=$('cu').value.trim()||NM[Math.random()*NM.length|0]+(10+Math.random()*89|0)}
       else if(t==='auto'||t==='sound')m.on=a;
       else if(t==='mode')m.real=a;
       if(!doc){cs.textContent='⚠️ غير متصل باللعبة';return}
