@@ -40,11 +40,11 @@ h1,.big{font-family:'Reem Kufi',serif}
 <div id="vw"><div class="av" id="vp"></div><div><b id="vn"></b><br><span id="vt"></span></div></div>
 <div id="win"><div><div style="font-size:70px">🏆</div><div class="big" id="wn"></div><p>فائز الجولة</p></div></div>
 <button id="unlock">تفعيل الصوت</button>
-<script>let S={accounts:[],leaders:[],conn:'retry',fx:true,vol:.5},ac=null,lastSnd=0,lastLeader='',accounts=new Map(),VOICE_RATE=1.04,humanAudio={welcome:new Audio('/audio/mp3/welcome.mp3'),share:new Audio('/audio/mp3/share.mp3'),gift:new Audio('/audio/mp3/gift.mp3'),champion:new Audio('/audio/mp3/champion.mp3')};Object.values(humanAudio).forEach(a=>{a.preload='auto';a.playsInline=true;a.volume=.92});
+<script>let S={accounts:[],leaders:[],conn:'retry',fx:true,vol:.5},ac=null,lastSnd=0,lastLeader='',accounts=new Map(),VOICE_ENABLED=false,VOICE_RATE=1.04,humanAudio={welcome:new Audio('/audio/mp3/welcome.mp3'),share:new Audio('/audio/mp3/share.mp3'),gift:new Audio('/audio/mp3/gift.mp3'),champion:new Audio('/audio/mp3/champion.mp3')};Object.values(humanAudio).forEach(a=>{a.preload='auto';a.playsInline=true;a.volume=.92});
 const $=i=>document.getElementById(i),PTS={join:2,comment:5,like:1,share:20,follow:30,gift:10};
 function image(el,url){el.style.backgroundImage='';el.textContent='';if(url){const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>{el.style.backgroundImage=`url("${String(url).replace(/"/g,'')}" )`;el.textContent=''};i.src=url}else el.textContent='?'}
 function av(a){const d=document.createElement('div');d.className='av';image(d,a.avatar);if(!a.avatar)d.textContent=(a.name||'?')[0]||'?';return d}
-function playHuman(k){const a=humanAudio[k];if(!a)return;Object.values(humanAudio).forEach(x=>{if(x!==a){try{x.pause();x.currentTime=0}catch(e){}}});try{a.pause();a.currentTime=0;a.playbackRate=VOICE_RATE;a.preservesPitch=true;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function playHuman(k){if(!VOICE_ENABLED)return;const a=humanAudio[k];if(!a)return;Object.values(humanAudio).forEach(x=>{if(x!==a){try{x.pause();x.currentTime=0}catch(e){}}});try{a.pause();a.currentTime=0;a.playbackRate=VOICE_RATE;a.preservesPitch=true;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function tone(f,d=.15,t='sine',v=1){if(!ac||!S.fx)return;const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.2*S.vol*v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
 const seq=(a,t='triangle')=>a.forEach((f,i)=>setTimeout(()=>tone(f,.22,t),i*100));
  $('unlock').onclick=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();playHuman('welcome');tone(660);$('unlock').remove()};
