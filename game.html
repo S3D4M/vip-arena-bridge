@@ -149,8 +149,8 @@ const $=id=>document.getElementById(id);
 let AC=null,sndOn=true,lastLike=0,seen={},eventIds=new Set(),tEl=null,en=0,frenzy=false,fzT=null,lastMs=0;
 function noise(d,v){const a=ac();if(!a||!sndOn)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=1800;s.buffer=b;g.gain.value=v;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
 function toast(html){if(tEl)tEl.remove();const d=document.createElement('div');d.className='wel';d.innerHTML=html;document.body.appendChild(d);tEl=d;setTimeout(()=>{if(tEl===d){d.remove();tEl=null}},2500)}
-  const voiceFiles={welcome:'/audio/welcome.wav',share:'/audio/share.wav',gift:'/audio/gift.wav',champion:'/audio/champion.wav'},voiceLast={};
-  function playVoice(k,wait){if(!sndOn)return;const now=Date.now();if(now-(voiceLast[k]||0)<(wait||7000))return;voiceLast[k]=now;try{const a=new Audio(voiceFiles[k]);a.volume=.9;a.play().catch(()=>{})}catch(e){}}
+  const voiceFiles={welcome:'/audio/welcome.wav',share:'/audio/share.wav',gift:'/audio/gift.wav',champion:'/audio/champion.wav'},voiceLast={};let pendingVoice=null;
+  function playVoice(k,wait){if(!sndOn)return;const now=Date.now();if(now-(voiceLast[k]||0)<(wait||7000))return;voiceLast[k]=now;try{const a=new Audio(voiceFiles[k]);a.volume=.9;a.play().catch(()=>{pendingVoice=k})}catch(e){pendingVoice=k}}
   function aiReply(type,name){
     const replies={join:'أهلًا '+name+'! دخلت الساحة، ورّينا نقاطك 🔥',comment:'تعليقك وصل يا '+name+'، استمر بالتفاعل!',share:'يعطيكم العافية! شاركوا البث لرفع النقاط 🔁',follow:'نورتنا المتابعة يا '+name+' 👑',gift:'شكرًا على الدعم يا '+name+' 🌹'};
     if(type==='join')toast('<span>🤖 '+replies.join+'</span>');
@@ -287,7 +287,7 @@ $('auto').onclick=()=>{
     ArenaEvent({type:(ch&&Math.random()<0.45)?'share':TYPES[Math.random()*TYPES.length|0],user:(Math.random()<0.2?NAMES[Math.random()*NAMES.length|0]+(10+Math.random()*89|0):NAMES[Math.random()*NAMES.length|0])});
   },650);
 };
-$('tap').onclick=()=>{ac();sfx('join');$('tap').remove()};
+  $('tap').onclick=()=>{ac();sfx('join');$('tap').remove();const k=pendingVoice||(DEMO?'welcome':null);if(k){pendingVoice=null;voiceLast[k]=0;playVoice(k,0)}};
 $('snd').onclick=()=>{sndOn=!sndOn;$('snd').textContent=sndOn?'🔊':'🔇';if(sndOn){ac();sfx('join')}};
 $('chbtn').onclick=()=>{if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}startChal()};
 render();
