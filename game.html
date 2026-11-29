@@ -43,7 +43,8 @@ body.fz #grid{animation:fzbg .5s infinite alternate}
 .wel{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);top:auto;left:50%;z-index:45;pointer-events:none;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border-radius:22px;background:linear-gradient(90deg,#2a1466eF,#6a2cc8eF);border:1px solid var(--gold);box-shadow:0 0 12px #ffd24a66;font-weight:700;font-size:12px;white-space:nowrap;animation:wel 1.7s forwards}
 .wel img{width:22px;height:22px;border-radius:50%}
 @keyframes wel{0%{opacity:0;transform:translate(-50%,18px)}15%,78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,10px)}}
-#mode,#snd,#ctl{display:none!important}
+#mode,#ctl{display:none!important}
+#snd{display:inline-flex!important}
 body.ctl header,body.ctl .en,body.ctl .cond,body.ctl .top,body.ctl #grid,body.ctl .bar,body.ctl .tap,body.ctl .chal{display:none!important}
 #cp{display:none}
 body.ctl #cp{display:block;flex:1;overflow:auto;padding:14px}
@@ -96,7 +97,7 @@ body.ctl #cp{display:block;flex:1;overflow:auto;padding:14px}
   <span class="pill" id="net"><i class="dot"></i><b>غير متصل</b></span>
   <button class="pill live" id="mode">بث تجريبي 🟢</button>
   <span class="pill">مفتوحة</span>
-  <button class="pill" id="snd">🔊</button><span class="pill"><span id="hearts">0</span> ❤️</span>
+  <button class="pill" id="snd">🔊 تفعيل صوت الأحداث</button><span class="pill"><span id="hearts">0</span> ❤️</span>
 </header>
 <div class="bar"><span id="status">● جاهز — جرّب الأحداث من الأسفل</span><span>⏳ الانتظار: <b id="wait">0</b></span></div>
 <div class="en"><i id="eni"></i></div>
@@ -292,7 +293,7 @@ $('auto').onclick=()=>{
 };
   function unlockVoice(k){ac();pendingVoice=null;voiceLast[k]=0;const a=voiceAudio[k];try{a.currentTime=0;a.volume=.9;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 
-$('snd').onclick=()=>{sndOn=!sndOn;$('snd').textContent=sndOn?'🔊':'🔇';if(sndOn){ac();sfx('join')}};
+$('snd').onclick=()=>{sndOn=true;ac();unlockVoice('welcome');say('تم تفعيل صوت الأحداث');sfx('join');$('snd').textContent='🔊 الصوت يعمل'};
 $('chbtn').onclick=()=>{if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}startChal()};
 render();
 let lastTs=0,lastReal=0,bridgeOn=false;window.__netState=on=>{bridgeOn=!!on;netPaint()};
