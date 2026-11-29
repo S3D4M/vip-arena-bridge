@@ -13,11 +13,19 @@ const log = (...a) => console.log(new Date().toLocaleTimeString(), ...a);
 
 // ---------- HTTP: يقدّم صفحة اللعبة ----------
 const page = path.join(__dirname, 'game.html');
+const audioDir = path.join(__dirname, 'audio');
 const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (url === '/' || url === '/index.html') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     fs.createReadStream(page).pipe(res);
+  } else if (url.startsWith('/audio/')) {
+    const file = path.basename(url.slice('/audio/'.length));
+    if (!/^[a-z]+\.wav$/.test(file)) { res.writeHead(404); return res.end('not found'); }
+    const full = path.join(audioDir, file);
+    if (!fs.existsSync(full)) { res.writeHead(404); return res.end('not found'); }
+    res.writeHead(200, { 'Content-Type': 'audio/wav', 'Cache-Control': 'public, max-age=86400' });
+    fs.createReadStream(full).pipe(res);
   } else if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: true, user: USER, tiktokConnected: netOn, msg: netMsg, viewersOnPage: wss.clients.size }));
