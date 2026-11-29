@@ -81,6 +81,7 @@ body.ctl #cp{display:block;flex:1;overflow:auto;padding:14px}
 .chal .pb i{display:block;height:100%;width:0;background:#fff;transition:.3s}
 @keyframes pop{40%{transform:scale(1.07);box-shadow:0 0 30px #ff5fa8}}
 #ctl{background:#0b0716;border-top:1px solid #3a2f12;padding:8px 10px}
+#voiceBank{display:none}
 #ctl summary{font-size:13px;color:var(--gold);cursor:pointer;font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .row input{flex:1 1 100%;background:#150a26;color:#fff;border:1px solid #4a35a0;border-radius:10px;padding:8px;font:inherit}
@@ -138,7 +139,8 @@ body.ctl #cp{display:block;flex:1;overflow:auto;padding:14px}
 })();
 </script>
 <div id="cp"></div>
-<div class="tap" id="tap">🔊<br>اضغط هنا لتفعيل الصوت<br>والمؤثرات</div>
+<div id="voiceBank"><audio id="vWelcome" preload="auto" src="/audio/welcome.wav"></audio><audio id="vShare" preload="auto" src="/audio/share.wav"></audio><audio id="vGift" preload="auto" src="/audio/gift.wav"></audio><audio id="vChampion" preload="auto" src="/audio/champion.wav"></audio></div>
+<div class="tap" id="tap">🔊<br>اضغط هنا لتشغيل صوت الترحيب<br>والمؤثرات</div>
 <script>
 const CTL=/^#control/.test(location.hash),DEMO=location.hash==='#demo',SK=DEMO?'vip-demo':'vip-live';
 if(CTL)document.body.classList.add('ctl');
@@ -149,8 +151,8 @@ const $=id=>document.getElementById(id);
 let AC=null,sndOn=true,lastLike=0,seen={},eventIds=new Set(),tEl=null,en=0,frenzy=false,fzT=null,lastMs=0;
 function noise(d,v){const a=ac();if(!a||!sndOn)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=1800;s.buffer=b;g.gain.value=v;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
 function toast(html){if(tEl)tEl.remove();const d=document.createElement('div');d.className='wel';d.innerHTML=html;document.body.appendChild(d);tEl=d;setTimeout(()=>{if(tEl===d){d.remove();tEl=null}},2500)}
-  const voiceFiles={welcome:'/audio/welcome.wav',share:'/audio/share.wav',gift:'/audio/gift.wav',champion:'/audio/champion.wav'},voiceLast={};let pendingVoice=null;
-  function playVoice(k,wait){if(!sndOn)return;const now=Date.now();if(now-(voiceLast[k]||0)<(wait||7000))return;voiceLast[k]=now;try{const a=new Audio(voiceFiles[k]);a.volume=.9;a.play().catch(()=>{pendingVoice=k})}catch(e){pendingVoice=k}}
+  const voiceAudio={welcome:$('vWelcome'),share:$('vShare'),gift:$('vGift'),champion:$('vChampion')},voiceLast={};let pendingVoice=null;
+  function playVoice(k,wait){if(!sndOn)return;const now=Date.now();if(now-(voiceLast[k]||0)<(wait||7000))return;voiceLast[k]=now;try{const a=voiceAudio[k];a.volume=.9;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{pendingVoice=k})}catch(e){pendingVoice=k}}
   function aiReply(type,name){
     const replies={join:'أهلًا '+name+'! دخلت الساحة، ورّينا نقاطك 🔥',comment:'تعليقك وصل يا '+name+'، استمر بالتفاعل!',share:'يعطيكم العافية! شاركوا البث لرفع النقاط 🔁',follow:'نورتنا المتابعة يا '+name+' 👑',gift:'شكرًا على الدعم يا '+name+' 🌹'};
     if(type==='join')toast('<span>🤖 '+replies.join+'</span>');
@@ -287,7 +289,7 @@ $('auto').onclick=()=>{
     ArenaEvent({type:(ch&&Math.random()<0.45)?'share':TYPES[Math.random()*TYPES.length|0],user:(Math.random()<0.2?NAMES[Math.random()*NAMES.length|0]+(10+Math.random()*89|0):NAMES[Math.random()*NAMES.length|0])});
   },650);
 };
-  $('tap').onclick=()=>{ac();sfx('join');$('tap').remove();const k=pendingVoice||(DEMO?'welcome':null);if(k){pendingVoice=null;voiceLast[k]=0;playVoice(k,0)}};
+  $('tap').onclick=()=>{ac();sfx('join');const k=pendingVoice||(DEMO?'welcome':null);if(k){pendingVoice=null;voiceLast[k]=0;const a=voiceAudio[k];try{a.currentTime=0;a.volume=.9;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}$('tap').remove()};
 $('snd').onclick=()=>{sndOn=!sndOn;$('snd').textContent=sndOn?'🔊':'🔇';if(sndOn){ac();sfx('join')}};
 $('chbtn').onclick=()=>{if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}startChal()};
 render();
