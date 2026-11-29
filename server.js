@@ -34,15 +34,17 @@ const server = http.createServer((req, res) => {
 
 // ---------- WebSocket: يوصل الأحداث واللوحة بالصفحات ----------
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
-let netOn = false, netMsg = '';
+let netOn = false, netMsg = '', tiktokViewers = null, eventTotals = { join:0, comment:0, like:0, share:0, follow:0, gift:0 };
 const send = (ws, o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const broadcast = (o, except) => wss.clients.forEach(c => { if (c !== except) send(c, o); });
-function setNet(on, msg) { netOn = on; netMsg = msg || ''; broadcast({ k: 'net', on, msg: netMsg }); log(on ? '🟢 متصل بالبث' : '🔴 غير متصل —', netMsg); }
+function statusPayload() { return { k: 'net', on: netOn, msg: netMsg, viewers: tiktokViewers, totals: eventTotals }; }
+function setNet(on, msg) { netOn = on; netMsg = msg || ''; if (!on) tiktokViewers = null; broadcast(statusPayload()); log(on ? '🟢 متصل بالبث' : '🔴 غير متصل —', netMsg); }
+function setViewers(n) { const v = Number(n); if (!Number.isFinite(v) || v < 0) return; tiktokViewers = Math.floor(v); broadcast(statusPayload()); }
 
 wss.on('connection', (ws, req) => {
   let k = ''; try { k = new URL(req.url, 'http://x').searchParams.get('k') || ''; } catch {}
   ws.canControl = !CONTROL_KEY || k === CONTROL_KEY;
-  send(ws, { k: 'net', on: netOn, msg: netMsg });
+  send(ws, statusPayload());
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     // العميل يرسل فقط رسائل لوحة التحكم/الحالة (doc)، والأحداث تأتي من السيرفر فقط
@@ -88,7 +90,9 @@ function emit(type, u, count, eventId) {
   const n = Number.isFinite(Number(count)) ? Math.max(1, Math.min(Math.floor(Number(count)), 500)) : 1;
   if (n > 1) e.count = n;
   if (eventId !== undefined && eventId !== null && String(eventId).length < 200) e.id = String(eventId);
+  eventTotals[type] = (eventTotals[type] || 0) + n;
   broadcast({ k: 'event', e });
+  broadcast(statusPayload());
 }
 
 let conn = null, retryT = null, connecting = false;
@@ -110,6 +114,7 @@ async function start() {
     conn.on(WebcastEvent.LIKE, d => emit('like', d.user, d.likeCount || 1, d.eventId || d.msgId));
     conn.on(WebcastEvent.SHARE, d => emit('share', d.user, 1, d.eventId || d.msgId));
     conn.on(WebcastEvent.FOLLOW, d => emit('follow', d.user, 1, d.eventId || d.msgId));
+    conn.on(WebcastEvent.ROOM_USER, d => setViewers(d && d.viewerCount));
     conn.on(WebcastEvent.GIFT, d => {
       const gt = d.giftDetails && d.giftDetails.giftType;
       if (gt === 1 && !d.repeatEnd) return;          // سلسلة هدايا لم تنتهِ بعد
@@ -128,7 +133,7 @@ async function start() {
 // ---------- وضع تجريبي بدون بث ----------
 function mock() {
   const N = ['سلمى', 'أبو فهد', 'ليلى', 'Zed', 'ملك', 'حمزة', 'نور', 'Rana'], T = ['comment', 'like', 'like', 'gift', 'share', 'follow', 'join'];
-  setNet(true, 'mock');
+  tiktokViewers = 37; setNet(true, 'mock');
   setInterval(() => emit(T[Math.random() * T.length | 0], { nickname: N[Math.random() * N.length | 0] + (Math.random() * 30 | 0) }, 1 + (Math.random() * 3 | 0)), 700);
 }
 
