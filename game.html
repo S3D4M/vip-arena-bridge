@@ -106,7 +106,7 @@ body.ctl .agb{display:none}
   <span class="pill" id="net"><i class="dot"></i><b>غير متصل</b></span>
   <button class="pill live" id="mode">بث تجريبي 🟢</button>
   <span class="pill">مفتوحة</span>
-  <button class="pill" id="snd">🔊</button><span class="pill"><span id="hearts">0</span> ❤️</span>
+  <button class="pill" id="snd">🔊 تشغيل الصوت</button><span class="pill"><span id="hearts">0</span> ❤️</span>
 </header>
 <div class="bar"><span id="status">● جاهز — جرّب الأحداث من الأسفل</span><span>⏳ الانتظار: <b id="wait">0</b></span></div>
 <div class="en"><i id="eni"></i></div>
@@ -356,7 +356,7 @@ $('unlock').onclick=()=>{unlockSpeech();unlockIOS();ac();startMusic();sfx('join'
 const MSG=['🔥 ابقَ للنهاية — المتصدر يطلع بالصندوق الذهبي!','🔁 شارك البث وضاعف نقاطك!','❤️ كل لايك يرفعك درجة','💬 اكتب تعليقاً وادخل الساحة فوراً','➕ تابع الحساب المتصدر ليدعمك'];
 const cond=document.querySelector('.cond'),MSG0=cond.textContent;let mi=-1;
 setInterval(()=>{const gm=G.map(n=>'➕ تابعوا الضيف '+n+(P[n]&&P[n].handle?' @'+P[n].handle:'')),L=G.length?gm.concat(gm,[MSG0]):MSG.concat([MSG0]);mi=(mi+1)%L.length;cond.textContent=L[mi]},4500);
-$('snd').onclick=()=>{sndOn=!sndOn;$('snd').textContent=sndOn?'🔊':'🔇';if(sndOn){ac();sfx('join')}};
+$('snd').onclick=()=>{if(!sndOn){sndOn=true}unlockSpeech();unlockIOS();ac();startMusic();sfx('join');$('snd').textContent='🔊 الصوت يعمل'};
 $('chbtn').onclick=()=>{if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}startChal()};
 render();
 let lastTs=0,lastReal=0,bridgeOn=false;window.__netState=on=>{bridgeOn=!!on;netPaint()};
