@@ -186,7 +186,9 @@ const SFX={
 SFX.frenzy=()=>{tone(200,1,'sawtooth',.18,0,1600);[784,988,1175,1568].forEach((f,i)=>tone(f,.2,'square',.1,1+i*.08))};
 SFX.cheer=()=>noise(1.4,.25);
 function sfx(k){if(k==='like'){const n=Date.now();if(n-lastLike<120)return;lastLike=n}try{SFX[k]&&SFX[k]()}catch(e){}}
- function say(t){if(!sndOn)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=1.05;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/^ar(-|_)/i.test(v.lang))||null;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ let speechQueue=[],speechBusy=false;
+ function speakNext(){if(speechBusy||!sndOn||!speechQueue.length)return;speechBusy=true;const t=speechQueue.shift();try{Object.values(voiceAudio).forEach(a=>{try{a.pause();a.currentTime=0}catch(e){}});const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=1.05;const vs=speechSynthesis.getVoices();u.voice=vs.find(v=>/^ar(-|_)/i.test(v.lang))||null;u.onend=u.onerror=()=>{speechBusy=false;setTimeout(speakNext,120)};speechSynthesis.speak(u)}catch(e){speechBusy=false;setTimeout(speakNext,120)}}
+ function say(t){if(!sndOn||!t)return;speechQueue.push(String(t));if(speechQueue.length>3)speechQueue.splice(0,speechQueue.length-3);speakNext()}
 function fx(em,n){for(let i=0;i<(n||1);i++){const s=document.createElement('div');s.className='fl';s.textContent=em;s.style.left=(5+Math.random()*85)+'%';s.style.bottom=(8+Math.random()*25)+'%';s.style.animationDelay=(i*.05)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2300)}}
 function flash(){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),950)}
 try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s){P=s.P||{};hearts=s.h||0;joinSeq=Math.max(0,...Object.values(P).map(x=>Number(x.joinedAt)||0))}}catch(e){}
@@ -293,7 +295,7 @@ $('auto').onclick=()=>{
 };
   function unlockVoice(k){ac();pendingVoice=null;voiceLast[k]=0;const a=voiceAudio[k];try{a.currentTime=0;a.volume=.9;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 
-$('snd').onclick=()=>{sndOn=true;ac();unlockVoice('welcome');say('تم تفعيل صوت الأحداث');sfx('join');$('snd').textContent='🔊 الصوت يعمل'};
+$('snd').onclick=()=>{sndOn=true;ac();speechQueue=[];speechBusy=false;try{speechSynthesis.cancel()}catch(e){}say('تم تفعيل صوت الأحداث');sfx('join');$('snd').textContent='🔊 الصوت يعمل'};
 $('chbtn').onclick=()=>{if(real){$('status').textContent='● الوضع الحقيقي: بانتظار الجسر...';return}startChal()};
 render();
 let lastTs=0,lastReal=0,bridgeOn=false;window.__netState=on=>{bridgeOn=!!on;netPaint()};
